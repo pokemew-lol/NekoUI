@@ -1,7 +1,6 @@
 -- Neko Hub - the original neko menu rebuilt with NekoUI.
 -- Same tabs, pages and options as before. The options only fill the `S` table (S.aim_enabled, S.aim_fov ...):
 -- read from it in your own code, or replace the helpers' callbacks to hook features directly.
--- Replace pokemew-lol with your GitHub name (or use loadfile("NekoUI.lua")() if the file is next to this script).
 local Neko = loadstring(game:HttpGet("https://raw.githubusercontent.com/pokemew-lol/NekoUI/main/NekoUI.lua"))()
 
 local menu = Neko.new({
