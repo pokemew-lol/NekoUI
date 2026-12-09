@@ -1,5 +1,4 @@
 -- NekoUI demo: every element type, pages, configs, notifications.
--- Replace pokemew-lol with your GitHub name (or paste NekoUI.lua next to this script and use loadfile).
 local Neko = loadstring(game:HttpGet("https://raw.githubusercontent.com/pokemew-lol/NekoUI/main/NekoUI.lua"))()
 
 local menu = Neko.new({
