@@ -30,6 +30,7 @@ local Neko = { Version = "1.0.0" }
 --   logo / icon                    image id (or rbxassetid://) for the logo card / the floating icon
 --   watermark                      true to show the watermark (name | player | fps | ping)
 --   toggleToast                    false to hide the "Menu opened" pop-up
+--   coreGui                        false to keep the menu in PlayerGui (it then sits below Roblox's pause menu)
 function Neko.new(CONFIG)
 	CONFIG = CONFIG or {}
 	if Neko._current then pcall(function() Neko._current:destroy() end) end
@@ -968,9 +969,57 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "NekoMenu"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
-gui.DisplayOrder = 1000
+gui.DisplayOrder = 2147483647
+gui.OnTopOfCoreBlur = true
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-gui.Parent = playerGui
+
+-- A gui inside CoreGui / gethui() is drawn ABOVE Roblox's pause menu (a gui in PlayerGui always sits below it),
+-- so the menu stays usable while Esc is open. Falls back to PlayerGui when the executor does not allow it.
+do
+	local parent
+	if CONFIG.coreGui ~= false then
+		pcall(function() if syn and syn.protect_gui then syn.protect_gui(gui) end end)
+		local ok, hui = pcall(function() return gethui and gethui() end)
+		if ok and hui then
+			parent = hui
+		else
+			local ok2, core = pcall(function() return game:GetService("CoreGui") end)
+			if ok2 then parent = core end
+		end
+	end
+	local placed = false
+	if parent then
+		placed = pcall(function() gui.Parent = parent end) and gui.Parent == parent
+	end
+	if not placed then gui.Parent = playerGui end
+end
+
+-- Free the mouse while the menu is open: first person / shift-lock games lock it to the screen centre.
+-- A Modal button releases the lock, and the render step keeps the cursor visible and unlocked.
+local modalBtn = Instance.new("TextButton")
+modalBtn.Name = "MouseUnlock"
+modalBtn.Text = ""
+modalBtn.BackgroundTransparency = 1
+modalBtn.Modal = true
+modalBtn.Size = UDim2.fromOffset(1, 1)
+modalBtn.Position = UDim2.fromOffset(-10, -10)
+modalBtn.Visible = false
+modalBtn.Parent = gui
+do
+	API.mouseBind = "NekoMouse" .. math.random(100000, 999999)
+	local was, prevIcon = false, nil
+	RunService:BindToRenderStep(API.mouseBind, 3000, function()
+		modalBtn.Visible = open
+		if open then
+			if not was then prevIcon = UserInputService.MouseIconEnabled end
+			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+			UserInputService.MouseIconEnabled = true
+		elseif was and prevIcon ~= nil then
+			UserInputService.MouseIconEnabled = prevIcon
+		end
+		was = open
+	end)
+end
 
 local holder = Instance.new("Frame")
 holder.Name = "Holder"
@@ -3205,6 +3254,7 @@ end
 local conn
 function unload()
 	if conn then conn:Disconnect() end
+	pcall(function() RunService:UnbindFromRenderStep(API.mouseBind) end)
 	gui:Destroy()
 	if Neko._current then Neko._current = nil end
 end

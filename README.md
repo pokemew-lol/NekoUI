@@ -188,6 +188,7 @@ local menu = Neko.new({ ...options... })
 | `icon` | image id | neko icon | Image for the floating icon and the pop-ups. |
 | `watermark` | boolean | `false` | Show the watermark: `title \| player \| fps \| ping`. |
 | `toggleToast` | boolean | `true` | `false` hides the "Menu opened / closed" pop-up. |
+| `coreGui` | boolean | `true` | The menu is placed in `gethui()` / CoreGui so it is drawn **above Roblox's pause menu**. `false` keeps it in PlayerGui. |
 
 Only **one** menu can exist at a time. Calling `Neko.new` again removes the previous menu.
 
@@ -573,6 +574,15 @@ about 1.5 seconds.
 **Two scripts use NekoUI at once.**
 Only one menu exists at a time; the newer one replaces the older. Use different `folder` names if your scripts should
 not share settings.
+
+**I cannot click anything in a first person / shift-lock game.**
+While the menu is open NekoUI releases the mouse lock and shows the cursor again (a Modal button plus a render step
+that keeps the mouse unlocked). Close the menu and the game takes the mouse back.
+
+**The Esc / pause menu covers the menu.**
+The menu is created inside `gethui()` or CoreGui with the highest display order, so it is drawn above the pause menu.
+If your executor does not allow that it falls back to PlayerGui (below the pause menu) - use the floating icon or the
+menu key instead of Esc in that case.
 
 **A long description overlaps the control.**
 Rows have one line for the title and one for the description. Shorten the text or use a `label` for long paragraphs.
